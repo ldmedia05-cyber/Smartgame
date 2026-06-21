@@ -1,0 +1,741 @@
+/* =========================================================================
+   Crosswords Ahoy!  —  by vbuild
+   css/styles.css
+
+   Notes on contrast (important):
+   - Crossword CELLS are always light in every theme, so cell letters and clue
+     numbers use a FIXED DARK color (--cell-ink). They are never tied to a
+     theme "ink" variable, so dark themes still show dark text on light cells.
+   - The cursor cell uses a FIXED bright-yellow highlight (--cursor-bg) with a
+     theme-colored ring so the next letter's landing spot is always obvious.
+   ========================================================================= */
+
+/* ----------------------------- Base tokens ----------------------------- */
+:root {
+  --font-head: "Baloo 2", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+
+  /* Theme palette (regular / Everyday defaults). Overridden per theme. */
+  --bg1: #cdeafe;
+  --bg2: #e9d8ff;
+  --surface: #ffffff;
+  --surface-2: #f3f0ff;
+  --text: #2a2350;
+  --muted: #6a6390;
+  --accent: #6c5ce7;
+  --accent-2: #00b894;
+  --accent-ink: #ffffff;
+  --pill-bg: rgba(255, 255, 255, 0.65);
+  --ring: #6c5ce7;
+  --sel: #ffeebb; /* soft selected-word highlight (theme-tinted per theme) */
+  --shadow: rgba(40, 30, 90, 0.18);
+  --deco-opacity: 0.5;
+
+  /* FIXED across all themes — never theme-dependent. */
+  --cell-bg: #fdfdff;
+  --cell-ink: #15122b;
+  --cell-empty: transparent;
+  --cursor-bg: #ffd83d;
+  --cursor-ring: var(--ring);
+  --good: #18b56a;
+  --bad: #ff5a6e;
+}
+
+/* ----------------------------- Theme palettes -------------------------- */
+body[data-theme="regular"] {
+  --bg1: #cdeafe;
+  --bg2: #e9d8ff;
+  --surface: #ffffff;
+  --surface-2: #f3f0ff;
+  --text: #2a2350;
+  --muted: #6a6390;
+  --accent: #6c5ce7;
+  --accent-2: #00b894;
+  --ring: #6c5ce7;
+  --sel: #fff0bd;
+}
+
+body[data-theme="halloween"] {
+  --bg1: #2a1042;
+  --bg2: #120726;
+  --surface: #3a1d5c;
+  --surface-2: #2a1444;
+  --text: #ffe9c4;
+  --muted: #cBb3e6;
+  --accent: #ff7a18;
+  --accent-2: #8e44ff;
+  --accent-ink: #1a0c2b;
+  --pill-bg: rgba(255, 255, 255, 0.12);
+  --ring: #ff9a3d;
+  --sel: #6a3d11;
+  --shadow: rgba(0, 0, 0, 0.5);
+}
+
+body[data-theme="valentines"] {
+  --bg1: #ffd6e7;
+  --bg2: #ffe9f1;
+  --surface: #ffffff;
+  --surface-2: #fff0f6;
+  --text: #7a1f48;
+  --muted: #b56689;
+  --accent: #ff4f81;
+  --accent-2: #ff8fab;
+  --ring: #ff4f81;
+  --sel: #ffd2e2;
+}
+
+body[data-theme="christmas"] {
+  --bg1: #0f5132;
+  --bg2: #7a1220;
+  --surface: #f4fff7;
+  --surface-2: #e3f7e8;
+  --text: #0f3d24;
+  --muted: #4f7a60;
+  --accent: #c81d2e;
+  --accent-2: #1c8a4e;
+  --accent-ink: #ffffff;
+  --pill-bg: rgba(255, 255, 255, 0.2);
+  --ring: #c81d2e;
+  --sel: #cdeccf;
+}
+
+body[data-theme="space"] {
+  --bg1: #0b1030;
+  --bg2: #1a0d3a;
+  --surface: #1d2150;
+  --surface-2: #161a40;
+  --text: #d6e2ff;
+  --muted: #9aa6d6;
+  --accent: #5b8cff;
+  --accent-2: #b15bff;
+  --accent-ink: #ffffff;
+  --pill-bg: rgba(255, 255, 255, 0.12);
+  --ring: #7aa2ff;
+  --sel: #2b3470;
+  --shadow: rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="ocean"] {
+  --bg1: #a0f0ea;
+  --bg2: #56c5e8;
+  --surface: #f0ffff;
+  --surface-2: #ddf6fb;
+  --text: #06414f;
+  --muted: #3d7f8e;
+  --accent: #0098b3;
+  --accent-2: #00c2a8;
+  --accent-ink: #ffffff;
+  --ring: #0098b3;
+  --sel: #bff0ef;
+}
+
+body[data-theme="jungle"] {
+  --bg1: #b6e36b;
+  --bg2: #3f9d3f;
+  --surface: #f7ffe9;
+  --surface-2: #e8f6cf;
+  --text: #25471a;
+  --muted: #5a7a45;
+  --accent: #2f8f2f;
+  --accent-2: #e0a82e;
+  --accent-ink: #ffffff;
+  --ring: #2f8f2f;
+  --sel: #d7eeb0;
+}
+
+/* ------------------------------- Layout -------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  background-attachment: fixed;
+  transition: background 0.5s ease, color 0.3s ease;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  padding-top: env(safe-area-inset-top);
+}
+
+h1,
+h2,
+h3,
+.brand,
+button,
+.pill,
+.clue-num,
+.cell {
+  font-family: var(--font-head);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 14px 12px 0;
+}
+
+/* Floating background emoji decorations */
+.deco {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.deco span {
+  position: absolute;
+  font-size: clamp(22px, 5vw, 48px);
+  opacity: var(--deco-opacity);
+  animation: floaty linear infinite;
+  will-change: transform;
+  user-select: none;
+}
+@keyframes floaty {
+  0% {
+    transform: translateY(20px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(12deg);
+  }
+  100% {
+    transform: translateY(20px) rotate(0deg);
+  }
+}
+
+/* ------------------------------- Header -------------------------------- */
+header.masthead {
+  text-align: center;
+  padding: 8px 0 6px;
+}
+.brand {
+  font-size: clamp(28px, 7vw, 46px);
+  font-weight: 800;
+  margin: 0;
+  color: var(--text);
+  text-shadow: 0 2px 0 var(--surface), 0 4px 14px var(--shadow);
+  letter-spacing: 0.5px;
+}
+.brand .pop {
+  display: inline-block;
+  animation: pop-in 0.5s ease both;
+}
+.badge {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent);
+  padding: 3px 12px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+
+/* ------------------------------- Cards --------------------------------- */
+.screen {
+  animation: pop-in 0.35s ease both;
+}
+.hidden {
+  display: none !important;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 10px 30px var(--shadow);
+}
+
+.section-title {
+  font-size: 20px;
+  margin: 6px 2px 12px;
+  color: var(--text);
+}
+
+.card-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.card {
+  border: 3px solid transparent;
+  background: var(--surface-2);
+  border-radius: 18px;
+  padding: 14px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  color: var(--text);
+  min-height: 64px;
+}
+.card:hover {
+  transform: translateY(-3px);
+}
+.card:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.card .emoji {
+  font-size: 30px;
+  display: block;
+  line-height: 1.1;
+}
+.card .label {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.card .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.card .stars {
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px var(--shadow), 0 0 0 4px var(--sel) inset;
+  transform: translateY(-2px);
+}
+
+/* ------------------------------ Buttons -------------------------------- */
+.btn {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 18px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--shadow);
+  transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.08s ease;
+  min-height: 44px;
+}
+.btn:hover {
+  filter: brightness(1.04);
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--shadow);
+}
+.btn:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn.accent2 {
+  background: var(--accent-2);
+  color: var(--accent-ink);
+}
+.btn.big {
+  font-size: 20px;
+  padding: 16px 26px;
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.start-row {
+  margin-top: 8px;
+}
+
+/* ------------------------------ Top bar -------------------------------- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 22px var(--shadow);
+}
+.topbar .spacer {
+  flex: 1;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pill-bg);
+  border: 2px solid var(--accent);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.pill.timer {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------- Board --------------------------------- */
+.board-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+}
+.board {
+  display: grid;
+  gap: 3px;
+  background: transparent;
+  width: min(calc(100vw - 24px), var(--board-w, 560px), 560px);
+}
+.cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(14px, 4.5vw, 26px);
+  font-weight: 700;
+  color: var(--cell-ink); /* FIXED dark — readable on light cells everywhere */
+  background: var(--cell-bg);
+  border-radius: 7px;
+  user-select: none;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.12);
+}
+.cell.blank {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+.cell .clue-num {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: clamp(8px, 2.2vw, 11px);
+  font-weight: 700;
+  color: var(--cell-ink); /* FIXED dark */
+  line-height: 1;
+}
+.cell.in-word {
+  background: var(--sel);
+}
+.cell.cursor {
+  background: var(--cursor-bg); /* FIXED bright yellow */
+  box-shadow: inset 0 0 0 3px var(--cursor-ring), 0 0 0 2px var(--cursor-ring);
+  transform: scale(1.04);
+  z-index: 2;
+}
+.cell.filled {
+  animation: pulse 0.18s ease;
+}
+.cell.correct {
+  background: #c6f6d5;
+  box-shadow: inset 0 0 0 2px var(--good);
+}
+.cell.wrong {
+  background: #ffd6db;
+  box-shadow: inset 0 0 0 2px var(--bad);
+  animation: shake 0.4s ease;
+}
+.cell.revealed {
+  background: #d9e8ff;
+}
+
+/* ---------------------------- Current clue ----------------------------- */
+.current-clue {
+  position: sticky;
+  top: 6px;
+  z-index: 5;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  box-shadow: 0 6px 18px var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  min-height: 48px;
+}
+.current-clue .cc-num {
+  background: var(--accent-ink);
+  color: var(--accent);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-family: var(--font-head);
+  white-space: nowrap;
+}
+.current-clue .cc-text {
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+/* ----------------------------- Tool buttons ---------------------------- */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 6px 0 12px;
+}
+.tools .btn {
+  flex: 1 1 auto;
+  min-width: 110px;
+}
+
+/* ------------------------------- Clues --------------------------------- */
+.clue-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) {
+  .clue-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.clue-list h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--text);
+}
+.clue {
+  display: flex;
+  gap: 8px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--text);
+  min-height: 40px;
+  align-items: flex-start;
+  transition: background 0.12s ease;
+}
+.clue:hover {
+  background: var(--surface-2);
+}
+.clue.active {
+  background: var(--sel);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.clue.solved {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.clue .cnum {
+  font-family: var(--font-head);
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 22px;
+}
+
+/* Visually-hidden proxy input — kept in-viewport (not far off-screen) so
+   mobile browsers reliably open the native keyboard. 16px prevents iOS zoom. */
+.proxy-input {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  font-size: 16px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  z-index: -1;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+}
+
+/* -------------------------------- Modal -------------------------------- */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 30, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+  animation: fade-in 0.25s ease both;
+}
+.modal {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 26px;
+  padding: 24px 22px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  animation: pop-in 0.4s cubic-bezier(0.18, 1.3, 0.5, 1) both;
+}
+.modal h2 {
+  font-size: 28px;
+  margin: 4px 0 6px;
+}
+.modal .stars-big {
+  font-size: 44px;
+  letter-spacing: 4px;
+  margin: 6px 0;
+}
+.modal .star.on {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  animation: pop-in 0.4s ease both;
+}
+.modal .star.off {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+.modal .stats {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 12px 0 18px;
+  font-weight: 700;
+}
+.modal .stats .num {
+  font-family: var(--font-head);
+  font-size: 26px;
+  color: var(--accent);
+  display: block;
+}
+.modal .stats .lbl {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.modal .modal-btns {
+  display: flex;
+  gap: 10px;
+}
+.modal .modal-btns .btn {
+  flex: 1;
+}
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+.confetti i {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+
+/* ------------------------------- Footer -------------------------------- */
+footer.foot {
+  text-align: center;
+  padding: 18px 10px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  color: var(--text);
+  font-weight: 700;
+}
+footer.foot .love {
+  font-size: 16px;
+  letter-spacing: 0.5px;
+}
+footer.foot .made {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ------------------------------ Animations ----------------------------- */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fall {
+  to {
+    transform: translateY(108vh) rotate(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

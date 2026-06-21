@@ -1,0 +1,15 @@
+{
+  "name": "crosswords-ahoy",
+  "version": "1.0.0",
+  "description": "Crosswords Ahoy! — a fun, colorful, kid-friendly crossword game by vbuild. 100% static HTML/CSS/vanilla JS.",
+  "author": "vbuild",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node test-integration.js && node test-typing.js",
+    "start": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};http.createServer((q,r)=>{let p=path.join(__dirname,decodeURIComponent(q.url==='/'?'/index.html':q.url));fs.readFile(p,(e,d)=>{if(e){r.statusCode=404;return r.end('Not found');}r.setHeader('Content-Type',types[path.extname(p)]||'text/plain');r.end(d);});}).listen(8080,()=>console.log('Crosswords Ahoy! → http://localhost:8080'));\""
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

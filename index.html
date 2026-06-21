@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <title>Crosswords Ahoy! — a vbuild™ crossword game for kids</title>
+    <meta
+      name="description"
+      content="Crosswords Ahoy! by vbuild — a fun, colorful, kid-friendly crossword game with 7 themes and 3 difficulty levels. Learn and have fun!"
+    />
+    <meta name="author" content="vbuild" />
+    <meta name="theme-color" content="#6c5ce7" />
+
+    <!-- iOS web-app tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Crosswords Ahoy!" />
+    <meta name="mobile-web-app-capable" content="yes" />
+
+    <!-- Favicon: inline SVG emoji (puzzle piece) data URI -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E"
+    />
+
+    <!-- Google Fonts: Baloo 2 (headings/UI) + Nunito (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-theme="regular">
+    <!-- Floating background emoji decorations (filled by JS per theme) -->
+    <div class="deco" id="deco" aria-hidden="true"></div>
+
+    <div class="app">
+      <!-- ============================ Header ============================ -->
+      <header class="masthead">
+        <h1 class="brand">
+          <span class="pop">🧩</span> Crosswords Ahoy!
+        </h1>
+        <span class="badge">by vbuild™</span>
+      </header>
+
+      <!-- ========================= Setup screen ======================== -->
+      <section id="setup-screen" class="screen">
+        <div class="panel">
+          <h2 class="section-title">1. Pick a theme 🎨</h2>
+          <div class="card-grid" id="theme-grid" role="radiogroup" aria-label="Theme"></div>
+        </div>
+
+        <div class="panel">
+          <h2 class="section-title">2. Pick a difficulty 🎯</h2>
+          <div class="card-grid" id="diff-grid" role="radiogroup" aria-label="Difficulty"></div>
+        </div>
+
+        <div class="start-row">
+          <button id="start-btn" class="btn primary big">Start Puzzle 🚀</button>
+        </div>
+      </section>
+
+      <!-- ========================= Game screen ========================= -->
+      <section id="game-screen" class="screen hidden">
+        <div class="topbar">
+          <button id="back-btn" class="btn">⬅ Menu</button>
+          <span class="pill" id="theme-pill">✏️ Everyday</span>
+          <span class="pill" id="level-pill">· Easy</span>
+          <span class="spacer"></span>
+          <span class="pill timer" id="timer-pill">⏱ 0:00</span>
+          <span class="pill" id="solved-pill">✅ 0/0</span>
+        </div>
+
+        <!-- Sticky current-clue bar -->
+        <div class="current-clue" id="current-clue">
+          <span class="cc-num" id="cc-num">—</span>
+          <span class="cc-text" id="cc-text">Pick a clue to begin!</span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="Crossword grid"></div>
+        </div>
+
+        <div class="tools">
+          <button id="check-btn" class="btn accent2">✓ Check</button>
+          <button id="hint-btn" class="btn">💡 Hint (3)</button>
+          <button id="reveal-btn" class="btn">Reveal Word</button>
+          <button id="new-btn" class="btn">🔀 New</button>
+        </div>
+
+        <div class="panel">
+          <div class="clue-cols">
+            <div class="clue-list">
+              <h3>Across →</h3>
+              <div id="across-list"></div>
+            </div>
+            <div class="clue-list">
+              <h3>Down ↓</h3>
+              <div id="down-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ Footer =========================== -->
+      <footer class="foot">
+        <div class="love">💖 FOR MEENU AND AADU 💖</div>
+        <div class="made">A vbuild™ creation · Learn &amp; have fun! 🌟</div>
+      </footer>
+    </div>
+
+    <!-- Visually-hidden proxy input for reliable mobile native keyboard -->
+    <input
+      id="proxy-input"
+      class="proxy-input"
+      type="text"
+      inputmode="text"
+      autocapitalize="characters"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+      aria-hidden="true"
+      tabindex="-1"
+    />
+
+    <!-- ============================ Win modal ========================== -->
+    <div id="modal-back" class="modal-back hidden">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div style="font-size: 50px">🎉</div>
+        <h2 id="modal-title">You did it!</h2>
+        <p id="modal-msg">Great job, puzzle champion!</p>
+        <div class="stars-big" id="modal-stars"></div>
+        <div class="stats">
+          <div><span class="num" id="modal-time">0:00</span><span class="lbl">Time</span></div>
+          <div><span class="num" id="modal-score">0</span><span class="lbl">Score</span></div>
+        </div>
+        <div class="modal-btns">
+          <button id="again-btn" class="btn primary">Play Again 🔁</button>
+          <button id="menu-btn" class="btn">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confetti" class="confetti hidden" aria-hidden="true"></div>
+
+    <!-- Scripts (plain, no build step) -->
+    <script src="js/words.js"></script>
+    <script src="js/generator.js"></script>
+    <script src="js/game.js"></script>
+  </body>
+</html>
